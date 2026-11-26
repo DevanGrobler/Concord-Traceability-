@@ -2943,7 +2943,11 @@
     }
 
     function RecEdit({r,onSave,onCancel}){
-      const [data,setData]=useState(JSON.parse(JSON.stringify(r.data||{})));
+      const [data,setData]=useState(()=>{
+        const d=JSON.parse(JSON.stringify(r.data||{}));
+        if(d.boppWaste&&!Array.isArray(d.boppWaste)) d.boppWaste=[d.boppWaste];
+        return d;
+      });
       const setH=(k,v)=>setData(d=>({...d,header:{...d.header,[k]:v}}));
       const setArr=(key,i,k,v)=>setData(d=>({...d,[key]:d[key].map((x,xi)=>xi===i?{...x,[k]:v}:x)}));
       const addArr=(key,empty)=>setData(d=>({...d,[key]:[...(d[key]||[]),empty]}));
@@ -2960,6 +2964,8 @@
       </div>;
     }
 
+    const EDIT_PH={material:"Material",batchNo:"Batch No.",qty:"Qty",unit:"Unit",meters:"Meters",time:"Time",
+      printingBopp:"Printing waste (kg)",printingComment:"Printing waste comment",rawBopp:"Raw film waste (kg)",rawComment:"Raw film waste comment"};
     function EditProd({data,setH,setArr,addArr,delArr,setData}){
       const h=data.header||{};
       return <div>
@@ -2969,12 +2975,12 @@
             <F key={k} label={label}><TI type={type} value={h[k]||""} onChange={v=>setH(k,v)} /></F>
           ))}
         </Grid>
-        {[["rawIn","Raw Material Input",["material","batchNo","qty","unit"],"2fr 1.5fr 1fr 1fr 36px",{material:"",batchNo:"",qty:"",unit:""}],["rawOut","Raw Material Output (Printing Reels)",["material","batchNo","qty","unit","meters","time"],"2fr 1.5fr 1fr 1fr 1fr 80px 36px",{material:"",batchNo:"",qty:"",unit:"",meters:"",time:""}],["inks","Ink Input",["inkCode","inkType","batchNo","supplier","qty","returned"],"2fr 1fr 1.2fr 1.5fr 1fr 1fr 36px",{inkCode:"",description:"",inkType:"",batchNo:"",supplier:"",qty:"",returned:""}],["solvents","Solvent Input",["solvent","supplier","batchNo","qty","returned"],"1.5fr 1.5fr 1.5fr 1fr 1fr 36px",{solvent:"",supplier:"",batchNo:"",qty:"",returned:""}]].map(([key,title,cols,grid,emptyRow])=>(
+        {[["rawIn","Raw Material Input",["material","batchNo","qty","unit"],"2fr 1.5fr 1fr 1fr 36px",{material:"",batchNo:"",qty:"",unit:""}],["rawOut","Raw Material Output (Printing Reels)",["material","batchNo","qty","unit","meters","time"],"2fr 1.5fr 1fr 1fr 1fr 80px 36px",{material:"",batchNo:"",qty:"",unit:"",meters:"",time:""}],["inks","Ink Input",["inkCode","inkType","batchNo","supplier","qty","returned"],"2fr 1fr 1.2fr 1.5fr 1fr 1fr 36px",{inkCode:"",description:"",inkType:"",batchNo:"",supplier:"",qty:"",returned:""}],["solvents","Solvent Input",["solvent","supplier","batchNo","qty","returned"],"1.5fr 1.5fr 1.5fr 1fr 1fr 36px",{solvent:"",supplier:"",batchNo:"",qty:"",returned:""}],["returnBopp","Return Raw BOPP",["material","batchNo","qty","unit"],"2fr 1.5fr 1fr 1fr 36px",{material:"",batchNo:"",qty:"",unit:""}],["boppWaste","BOPP Waste (kg)",["printingBopp","printingComment","rawBopp","rawComment"],"1fr 1.6fr 1fr 1.6fr 36px",{printingBopp:"",printingComment:"",rawBopp:"",rawComment:""}]].map(([key,title,cols,grid,emptyRow])=>(
           <div key={key} style={{marginTop:14}}>
             <div style={{fontSize:10,fontWeight:700,color:C.muted,marginBottom:6}}>{title.toUpperCase()}</div>
             {(data[key]||[]).map((row,i)=>(
               <div key={i} style={{display:"grid",gridTemplateColumns:grid,gap:6,marginBottom:6,alignItems:"center"}}>
-                {cols.map(c=><TI key={c} value={row[c]||""} onChange={v=>setArr(key,i,c,v)} placeholder={c} />)}
+                {cols.map(c=><TI key={c} value={row[c]||""} onChange={v=>setArr(key,i,c,v)} placeholder={EDIT_PH[c]||c} />)}
                 <button style={S.btn("danger",{padding:"3px 6px",fontSize:11})} onClick={()=>delArr(key,i)}>✕</button>
               </div>
             ))}
